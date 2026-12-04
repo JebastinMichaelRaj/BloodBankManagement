@@ -1,0 +1,42 @@
+@model DonationFormViewModel
+@{ ViewData["Title"] = "Record donation"; }
+
+<h1 class="h3 mb-3">Record donation</h1>
+
+<div class="row"><div class="col-lg-7">
+    <div class="card">
+        <div class="card-body">
+            <p class="mb-1"><strong>@Model.DonorName</strong> <span class="badge bg-danger">@Model.BloodGroup</span></p>
+            <div class="alert @(Model.IsEligible ? "alert-success" : "alert-warning") py-2">@Model.EligibilityMessage</div>
+
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+            <form method="post">
+                <input type="hidden" asp-for="DonorId" />
+                <div class="mb-3">
+                    <label asp-for="ComponentId" class="form-label"></label>
+                    <select asp-for="ComponentId" asp-items="Model.Components" class="form-select"></select>
+                    <span asp-validation-for="ComponentId" class="text-danger"></span>
+                </div>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="VolumeMl" class="form-label"></label>
+                        <input asp-for="VolumeMl" class="form-control" />
+                        <span asp-validation-for="VolumeMl" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="DonationDate" class="form-label"></label>
+                        <input asp-for="DonationDate" class="form-control" />
+                        <span asp-validation-for="DonationDate" class="text-danger"></span>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="Notes" class="form-label"></label>
+                    <input asp-for="Notes" class="form-control" />
+                    <span asp-validation-for="Notes" class="text-danger"></span>
+                </div>
+                <button class="btn btn-danger">Record donation</button>
+                <a class="btn btn-outline-secondary" asp-action="Details" asp-route-id="@Model.DonorId">Cancel</a>
+            </form>
+        </div>
+    </div>
+</div></div>

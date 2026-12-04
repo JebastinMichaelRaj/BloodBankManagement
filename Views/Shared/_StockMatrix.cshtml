@@ -1,0 +1,48 @@
+@model StockMatrix
+
+<div class="table-responsive">
+    <table class="table table-bordered table-sm text-center align-middle bg-white mb-0">
+        <thead class="table-light">
+            <tr>
+                <th>Group</th>
+                @foreach (var c in Model.Components)
+                {
+                    <th>@c.Name</th>
+                }
+                <th>Total</th>
+            </tr>
+        </thead>
+        <tbody>
+        @foreach (var g in Model.Groups)
+        {
+            <tr>
+                <th><span class="badge bg-danger">@g.Name</span></th>
+                @foreach (var c in Model.Components)
+                {
+                    var cell = Model.Cell(g.Id, c.Id);
+                    var qty = cell?.Available ?? 0;
+                    var soon = cell?.ExpiringSoon ?? 0;
+                    <td class="@(qty == 0 ? "table-danger" : qty < 3 ? "table-warning" : "")">
+                        <strong>@qty</strong>
+                        @if (soon > 0)
+                        {
+                            <small class="text-danger d-block">@soon expiring soon</small>
+                        }
+                    </td>
+                }
+                <th>@Model.TotalForGroup(g.Id)</th>
+            </tr>
+        }
+        </tbody>
+        <tfoot class="table-light">
+            <tr>
+                <th>Total</th>
+                @foreach (var c in Model.Components)
+                {
+                    <th>@Model.TotalForComponent(c.Id)</th>
+                }
+                <th>@Model.Total</th>
+            </tr>
+        </tfoot>
+    </table>
+</div>

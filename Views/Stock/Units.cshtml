@@ -1,0 +1,61 @@
+@model UnitSearchViewModel
+@{ ViewData["Title"] = "Unit register"; }
+
+<h1 class="h3 mb-3">Unit register</h1>
+
+<form method="get" class="row g-2 mb-3">
+    <div class="col-md-2">
+        <select asp-for="Status" class="form-select">
+            <option value="">Any status</option>
+            @foreach (var s in UnitStatuses.All)
+            {
+                <option value="@s" selected="@(s == Model.Status)">@s</option>
+            }
+        </select>
+    </div>
+    <div class="col-md-2">
+        <select asp-for="BloodGroupId" asp-items="Model.BloodGroups" class="form-select"><option value="">All groups</option></select>
+    </div>
+    <div class="col-md-3">
+        <select asp-for="ComponentId" asp-items="Model.Components" class="form-select"><option value="">All components</option></select>
+    </div>
+    <div class="col-md-3 d-flex align-items-center">
+        <div class="form-check">
+            <input asp-for="ExpiringSoonOnly" class="form-check-input" />
+            <label asp-for="ExpiringSoonOnly" class="form-check-label"></label>
+        </div>
+    </div>
+    <div class="col-md-2 d-grid"><button class="btn btn-outline-secondary">Filter</button></div>
+</form>
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-sm align-middle mb-0">
+            <thead class="table-light">
+                <tr><th>Unit</th><th>Group</th><th>Component</th><th>Collected</th><th>Expiry</th><th>Days left</th><th>Status</th></tr>
+            </thead>
+            <tbody>
+            @foreach (var u in Model.Results)
+            {
+                var days = u.DaysToExpiry(DateTime.Today);
+                <tr>
+                    <td><code>@u.UnitNumber</code></td>
+                    <td><span class="badge bg-danger">@u.BloodGroup</span></td>
+                    <td>@u.Component</td>
+                    <td>@u.CollectedOn.ToString("dd MMM yyyy")</td>
+                    <td>@u.ExpiryDate.ToString("dd MMM yyyy")</td>
+                    <td class="@(u.Status == UnitStatuses.Available && days <= 7 ? "text-danger fw-bold" : "")">
+                        @(u.Status == UnitStatuses.Available ? days.ToString() : "-")
+                    </td>
+                    <td><span class="badge @BadgeHelper.Unit(u.Status)">@u.Status</span></td>
+                </tr>
+            }
+            @if (!Model.Results.Any())
+            {
+                <tr><td colspan="7" class="text-center text-muted py-4">No units match the filter.</td></tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>
+<p class="text-muted small mt-2">@Model.Results.Count unit(s) shown (maximum 500), soonest expiry first.</p>

@@ -1,0 +1,21 @@
+@model StockMatrix
+@{ ViewData["Title"] = "Stock inventory"; }
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Stock inventory</h1>
+    <div class="d-flex gap-2">
+        <a class="btn btn-outline-secondary" asp-action="Units" asp-route-expiringSoonOnly="true">Expiring soon</a>
+        <a class="btn btn-outline-secondary" asp-action="Units">Unit register</a>
+        <a class="btn btn-danger" asp-action="Issue">Issue stock</a>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <p class="text-muted small">
+            Counts include only available, unexpired units. Red cells = none in stock, amber = fewer than 3 units.
+            To add stock, record a donation from the donor's page.
+        </p>
+        <partial name="_StockMatrix" model="Model" />
+    </div>
+</div>

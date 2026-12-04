@@ -1,0 +1,64 @@
+@model RequestListViewModel
+@{ ViewData["Title"] = "Blood requests"; }
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Blood requests</h1>
+    <a class="btn btn-danger" asp-action="Create">+ New request</a>
+</div>
+
+<form method="get" class="row g-2 mb-3">
+    <div class="col-md-4">
+        <select name="status" class="form-select">
+            <option value="">All statuses</option>
+            @foreach (var s in RequestStatuses.All)
+            {
+                <option value="@s" selected="@(s == Model.Status)">@s</option>
+            }
+        </select>
+    </div>
+    <div class="col-md-4">
+        <select name="urgency" class="form-select">
+            <option value="">All urgency levels</option>
+            @foreach (var u in UrgencyLevels.All)
+            {
+                <option value="@u" selected="@(u == Model.Urgency)">@u</option>
+            }
+        </select>
+    </div>
+    <div class="col-md-2 d-grid"><button class="btn btn-outline-secondary">Filter</button></div>
+</form>
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr><th>#</th><th>Recipient</th><th>Need</th><th>Issued</th><th>Urgency</th><th>Required by</th><th>Status</th><th></th></tr>
+            </thead>
+            <tbody>
+            @foreach (var r in Model.Results)
+            {
+                <tr>
+                    <td>@r.RequestId</td>
+                    <td>@r.RecipientName<small class="text-muted d-block">@r.Hospital</small></td>
+                    <td><span class="badge bg-danger">@r.BloodGroup</span> @r.Component x @r.UnitsRequested</td>
+                    <td>@r.UnitsIssued / @r.UnitsRequested</td>
+                    <td><span class="badge @BadgeHelper.Urgency(r.Urgency)">@r.Urgency</span></td>
+                    <td>@r.RequiredBy.ToString("dd MMM yyyy")</td>
+                    <td><span class="badge @BadgeHelper.RequestStatus(r.Status)">@r.Status</span></td>
+                    <td class="text-end text-nowrap">
+                        <a class="btn btn-sm btn-outline-secondary" asp-action="Details" asp-route-id="@r.RequestId">Details</a>
+                        @if (r.IsOpen)
+                        {
+                            <a class="btn btn-sm btn-danger" asp-controller="Stock" asp-action="Issue" asp-route-requestId="@r.RequestId">Issue</a>
+                        }
+                    </td>
+                </tr>
+            }
+            @if (!Model.Results.Any())
+            {
+                <tr><td colspan="8" class="text-center text-muted py-4">No requests found.</td></tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>

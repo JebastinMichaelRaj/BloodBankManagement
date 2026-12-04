@@ -1,0 +1,72 @@
+@model RequestDetails
+@{
+    var r = Model.Request;
+    ViewData["Title"] = $"Request #{r.RequestId}";
+    var pct = r.UnitsRequested == 0 ? 0 : r.UnitsIssued * 100 / r.UnitsRequested;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Request #@r.RequestId
+        <span class="badge @BadgeHelper.RequestStatus(r.Status)">@r.Status</span>
+        <span class="badge @BadgeHelper.Urgency(r.Urgency)">@r.Urgency</span></h1>
+    <div class="d-flex gap-2">
+        @if (r.IsOpen)
+        {
+            <a class="btn btn-danger" asp-controller="Stock" asp-action="Issue" asp-route-requestId="@r.RequestId">Issue stock</a>
+        }
+        @if (r.Status == RequestStatuses.Pending && r.UnitsIssued == 0)
+        {
+            <form asp-action="Cancel" asp-route-id="@r.RequestId" method="post" onsubmit="return confirm('Cancel this request?');">
+                <button class="btn btn-outline-secondary">Cancel request</button>
+            </form>
+        }
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-5">
+        <div class="card">
+            <ul class="list-group list-group-flush">
+                <li class="list-group-item"><strong>Recipient:</strong> @r.RecipientName</li>
+                <li class="list-group-item"><strong>Hospital:</strong> @(r.Hospital ?? "-")</li>
+                <li class="list-group-item"><strong>Blood group:</strong> <span class="badge bg-danger">@r.BloodGroup</span></li>
+                <li class="list-group-item"><strong>Component:</strong> @r.Component</li>
+                <li class="list-group-item"><strong>Required by:</strong> @r.RequiredBy.ToString("dd MMM yyyy")</li>
+                <li class="list-group-item"><strong>Requested on:</strong> @r.RequestedOn.ToString("dd MMM yyyy HH:mm")</li>
+                <li class="list-group-item"><strong>Notes:</strong> @(r.Notes ?? "-")</li>
+                <li class="list-group-item">
+                    <strong>Progress:</strong> @r.UnitsIssued of @r.UnitsRequested unit(s) issued
+                    <div class="progress mt-2"><div class="progress-bar bg-success" style="width:@(pct)%"></div></div>
+                </li>
+            </ul>
+        </div>
+    </div>
+    <div class="col-md-7">
+        <div class="card">
+            <div class="card-header">Units issued</div>
+            <div class="table-responsive">
+                <table class="table table-sm mb-0">
+                    <thead><tr><th>Unit</th><th>Group</th><th>Component</th><th>Expiry</th><th>Issued by</th><th>Issued on</th></tr></thead>
+                    <tbody>
+                    @foreach (var u in Model.Units)
+                    {
+                        <tr>
+                            <td><code>@u.UnitNumber</code></td>
+                            <td><span class="badge bg-danger">@u.BloodGroup</span></td>
+                            <td>@u.Component</td>
+                            <td>@u.ExpiryDate.ToString("dd MMM yyyy")</td>
+                            <td>@u.IssuedBy</td>
+                            <td>@(u.IssuedOn?.ToString("dd MMM HH:mm"))</td>
+                        </tr>
+                    }
+                    @if (!Model.Units.Any())
+                    {
+                        <tr><td colspan="6" class="text-center text-muted">No units issued yet.</td></tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+<a class="btn btn-link mt-3" asp-action="Index">&larr; Back to requests</a>

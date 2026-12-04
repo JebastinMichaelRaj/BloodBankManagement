@@ -1,0 +1,47 @@
+@model RecipientSearchViewModel
+@{ ViewData["Title"] = "Recipients"; }
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Recipients</h1>
+    <a class="btn btn-danger" asp-action="Create">+ Register recipient</a>
+</div>
+
+<form method="get" class="row g-2 mb-3">
+    <div class="col-md-5"><input asp-for="Term" class="form-control" placeholder="Search name, phone or hospital" /></div>
+    <div class="col-md-4">
+        <select asp-for="BloodGroupId" asp-items="Model.BloodGroups" class="form-select">
+            <option value="">All blood groups</option>
+        </select>
+    </div>
+    <div class="col-md-3 d-grid"><button class="btn btn-outline-secondary">Search</button></div>
+</form>
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr><th>Name</th><th>Group</th><th>Phone</th><th>Hospital</th><th>Status</th><th></th></tr>
+            </thead>
+            <tbody>
+            @foreach (var r in Model.Results)
+            {
+                <tr class="@(r.IsActive ? "" : "text-muted")">
+                    <td>@r.FullName</td>
+                    <td><span class="badge bg-danger">@r.BloodGroup</span></td>
+                    <td>@r.Phone</td>
+                    <td>@(r.Hospital ?? "-")</td>
+                    <td>@(r.IsActive ? "Active" : "Inactive")</td>
+                    <td class="text-end text-nowrap">
+                        <a class="btn btn-sm btn-outline-danger" asp-controller="Requests" asp-action="Create" asp-route-recipientId="@r.RecipientId">New request</a>
+                        <a class="btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@r.RecipientId">Edit</a>
+                    </td>
+                </tr>
+            }
+            @if (!Model.Results.Any())
+            {
+                <tr><td colspan="6" class="text-center text-muted py-4">No recipients match your search.</td></tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>

@@ -1,0 +1,66 @@
+@model DonorSearchViewModel
+@{ ViewData["Title"] = "Donors"; }
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Donors</h1>
+    <a class="btn btn-danger" asp-action="Create">+ Register donor</a>
+</div>
+
+<form method="get" class="row g-2 mb-3">
+    <div class="col-md-4"><input asp-for="Term" class="form-control" placeholder="Search by name or phone" /></div>
+    <div class="col-md-3">
+        <select asp-for="BloodGroupId" asp-items="Model.BloodGroups" class="form-select">
+            <option value="">All blood groups</option>
+        </select>
+    </div>
+    <div class="col-md-3 d-flex align-items-center">
+        <div class="form-check">
+            <input asp-for="EligibleOnly" class="form-check-input" />
+            <label asp-for="EligibleOnly" class="form-check-label"></label>
+        </div>
+    </div>
+    <div class="col-md-2 d-grid"><button class="btn btn-outline-secondary">Search</button></div>
+</form>
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr><th>Name</th><th>Group</th><th>Phone</th><th>Age</th><th>Last donation</th><th>Eligibility</th><th></th></tr>
+            </thead>
+            <tbody>
+            @foreach (var item in Model.Results)
+            {
+                var d = item.Donor;
+                <tr class="@(d.IsActive ? "" : "text-muted")">
+                    <td><a asp-action="Details" asp-route-id="@d.DonorId">@d.FullName</a></td>
+                    <td><span class="badge bg-danger">@d.BloodGroup</span></td>
+                    <td>@d.Phone</td>
+                    <td>@EligibilityRules.AgeOn(d.DateOfBirth, DateTime.Today)</td>
+                    <td>@(d.LastDonationDate?.ToString("dd MMM yyyy") ?? "Never")</td>
+                    <td>
+                        @if (item.Eligibility.IsEligible)
+                        {
+                            <span class="badge bg-success">Eligible</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-warning text-dark" title="@item.Eligibility.Message">Not eligible</span>
+                            <small class="text-muted d-block">@item.Eligibility.Message</small>
+                        }
+                    </td>
+                    <td class="text-end text-nowrap">
+                        <a class="btn btn-sm btn-outline-danger" asp-action="Donate" asp-route-id="@d.DonorId">Record donation</a>
+                        <a class="btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@d.DonorId">Edit</a>
+                    </td>
+                </tr>
+            }
+            @if (!Model.Results.Any())
+            {
+                <tr><td colspan="7" class="text-center text-muted py-4">No donors match your search.</td></tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>
+<p class="text-muted small mt-2">@Model.Results.Count donor(s) shown (maximum 200).</p>

@@ -1,0 +1,58 @@
+@model RecipientFormViewModel
+
+<div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+<form method="post">
+    <input type="hidden" asp-for="RecipientId" />
+    <div class="row g-3">
+        <div class="col-md-6">
+            <label asp-for="FullName" class="form-label"></label>
+            <input asp-for="FullName" class="form-control" />
+            <span asp-validation-for="FullName" class="text-danger"></span>
+        </div>
+        <div class="col-md-3">
+            <label asp-for="DateOfBirth" class="form-label"></label>
+            <input asp-for="DateOfBirth" class="form-control" />
+            <span asp-validation-for="DateOfBirth" class="text-danger"></span>
+        </div>
+        <div class="col-md-3">
+            <label asp-for="Gender" class="form-label"></label>
+            <select asp-for="Gender" class="form-select">
+                <option value="M">Male</option>
+                <option value="F">Female</option>
+                <option value="O">Other</option>
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label asp-for="BloodGroupId" class="form-label"></label>
+            <select asp-for="BloodGroupId" asp-items="Model.BloodGroups" class="form-select">
+                <option value="0">-- select --</option>
+            </select>
+            <span asp-validation-for="BloodGroupId" class="text-danger"></span>
+        </div>
+        <div class="col-md-3">
+            <label asp-for="Phone" class="form-label"></label>
+            <input asp-for="Phone" class="form-control" />
+            <span asp-validation-for="Phone" class="text-danger"></span>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="Hospital" class="form-label"></label>
+            <input asp-for="Hospital" class="form-control" />
+            <span asp-validation-for="Hospital" class="text-danger"></span>
+        </div>
+        <div class="col-md-9">
+            <label asp-for="Address" class="form-label"></label>
+            <input asp-for="Address" class="form-control" />
+            <span asp-validation-for="Address" class="text-danger"></span>
+        </div>
+        <div class="col-md-3 d-flex align-items-end">
+            <div class="form-check">
+                <input asp-for="IsActive" class="form-check-input" />
+                <label asp-for="IsActive" class="form-check-label"></label>
+            </div>
+        </div>
+    </div>
+    <div class="mt-4">
+        <button type="submit" class="btn btn-danger">Save</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+    </div>
+</form>

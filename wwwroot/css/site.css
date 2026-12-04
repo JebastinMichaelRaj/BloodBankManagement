@@ -1,0 +1,4 @@
+body { background-color: #f8f9fa; }
+.stat-card .value { font-size: 2rem; font-weight: 700; line-height: 1.1; }
+.stat-card { transition: transform .1s ease; }
+.stat-card:hover { transform: translateY(-2px); }

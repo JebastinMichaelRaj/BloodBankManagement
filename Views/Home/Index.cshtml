@@ -1,0 +1,93 @@
+@model DashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+    var c = Model.Counts;
+    var cards = new[]
+    {
+        ("Active donors", c.ActiveDonors, "primary", "Donors"),
+        ("Eligible to donate", c.EligibleDonors, "success", "Donors"),
+        ("Active recipients", c.ActiveRecipients, "primary", "Recipients"),
+        ("Open requests", c.OpenRequests, "warning", "Requests"),
+        ("Units available", c.UnitsAvailable, "success", "Stock"),
+        ($"Expiring in {Model.ExpiringSoonDays} days", c.UnitsExpiringSoon, "warning", "Stock"),
+        ("Expired units", c.UnitsExpired, "danger", "Stock")
+    };
+}
+
+<h1 class="h3 mb-4">Dashboard</h1>
+
+<div class="row g-3 mb-4">
+    @foreach (var (label, value, color, controller) in cards)
+    {
+        <div class="col-6 col-md-3">
+            <a class="text-decoration-none" asp-controller="@controller" asp-action="Index">
+                <div class="card stat-card border-@color h-100">
+                    <div class="card-body">
+                        <div class="text-muted small">@label</div>
+                        <div class="value text-@color">@value</div>
+                    </div>
+                </div>
+            </a>
+        </div>
+    }
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card h-100">
+            <div class="card-header d-flex justify-content-between">
+                <span>Stock by blood group and component</span>
+                <a asp-controller="Stock" asp-action="Issue" class="btn btn-sm btn-danger">Issue stock</a>
+            </div>
+            <div class="card-body p-2">
+                <partial name="_StockMatrix" model="Model.Stock" />
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card mb-4">
+            <div class="card-header">Open requests (most urgent first)</div>
+            <div class="table-responsive">
+                <table class="table table-sm mb-0 align-middle">
+                    <thead><tr><th>#</th><th>Recipient</th><th>Need</th><th>Urgency</th></tr></thead>
+                    <tbody>
+                    @foreach (var r in Model.OpenRequests)
+                    {
+                        <tr>
+                            <td><a asp-controller="Requests" asp-action="Details" asp-route-id="@r.RequestId">@r.RequestId</a></td>
+                            <td>@r.RecipientName</td>
+                            <td>@r.UnitsOutstanding x @r.BloodGroup @r.Component</td>
+                            <td><span class="badge @BadgeHelper.Urgency(r.Urgency)">@r.Urgency</span></td>
+                        </tr>
+                    }
+                    @if (!Model.OpenRequests.Any())
+                    {
+                        <tr><td colspan="4" class="text-center text-muted">No open requests.</td></tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">Recent donations</div>
+            <div class="table-responsive">
+                <table class="table table-sm mb-0">
+                    <thead><tr><th>Date</th><th>Donor</th><th>Group</th><th>Component</th></tr></thead>
+                    <tbody>
+                    @foreach (var d in Model.RecentDonations)
+                    {
+                        <tr>
+                            <td>@d.DonationDate.ToString("dd MMM")</td>
+                            <td>@d.DonorName</td>
+                            <td><span class="badge bg-danger">@d.BloodGroup</span></td>
+                            <td>@d.Component</td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

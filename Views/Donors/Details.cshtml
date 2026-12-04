@@ -1,0 +1,62 @@
+@model DonorDetails
+@{
+    var d = Model.Donor;
+    ViewData["Title"] = d.FullName;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">@d.FullName <span class="badge bg-danger">@d.BloodGroup</span></h1>
+    <div>
+        <a class="btn btn-danger" asp-action="Donate" asp-route-id="@d.DonorId">Record donation</a>
+        <a class="btn btn-outline-secondary" asp-action="Edit" asp-route-id="@d.DonorId">Edit</a>
+    </div>
+</div>
+
+<div class="alert @(Model.Eligibility.IsEligible ? "alert-success" : "alert-warning")">
+    <strong>@(Model.Eligibility.IsEligible ? "Eligible" : "Not eligible"):</strong> @Model.Eligibility.Message
+</div>
+
+<div class="row g-4">
+    <div class="col-md-5">
+        <div class="card">
+            <div class="card-header">Profile</div>
+            <ul class="list-group list-group-flush">
+                <li class="list-group-item"><strong>Age:</strong> @EligibilityRules.AgeOn(d.DateOfBirth, DateTime.Today) (born @d.DateOfBirth.ToString("dd MMM yyyy"))</li>
+                <li class="list-group-item"><strong>Gender:</strong> @d.Gender</li>
+                <li class="list-group-item"><strong>Weight:</strong> @d.WeightKg kg</li>
+                <li class="list-group-item"><strong>Phone:</strong> @d.Phone</li>
+                <li class="list-group-item"><strong>Email:</strong> @(d.Email ?? "-")</li>
+                <li class="list-group-item"><strong>Address:</strong> @(d.Address ?? "-")</li>
+                <li class="list-group-item"><strong>Last donation:</strong> @(d.LastDonationDate?.ToString("dd MMM yyyy") ?? "Never")</li>
+                <li class="list-group-item"><strong>Status:</strong> @(d.IsActive ? "Active" : "Inactive")</li>
+            </ul>
+        </div>
+    </div>
+    <div class="col-md-7">
+        <div class="card">
+            <div class="card-header">Donation history</div>
+            <div class="table-responsive">
+                <table class="table table-sm mb-0">
+                    <thead><tr><th>Date</th><th>Component</th><th>Volume</th><th>Unit</th><th>Expiry</th><th>Status</th></tr></thead>
+                    <tbody>
+                    @foreach (var h in Model.History)
+                    {
+                        <tr>
+                            <td>@h.DonationDate.ToString("dd MMM yyyy")</td>
+                            <td>@h.Component</td>
+                            <td>@h.VolumeMl ml</td>
+                            <td><code>@h.UnitNumber</code></td>
+                            <td>@h.UnitExpiryDate.ToString("dd MMM yyyy")</td>
+                            <td><span class="badge @BadgeHelper.Unit(h.UnitStatus)">@h.UnitStatus</span></td>
+                        </tr>
+                    }
+                    @if (!Model.History.Any())
+                    {
+                        <tr><td colspan="6" class="text-center text-muted">No donations recorded yet.</td></tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

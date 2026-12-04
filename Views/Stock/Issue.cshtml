@@ -1,0 +1,55 @@
+@model IssueStockViewModel
+@{ ViewData["Title"] = "Issue stock"; }
+
+<h1 class="h3 mb-3">Issue blood units</h1>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card">
+            <div class="card-body">
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+                <form method="post">
+                    <div class="mb-3">
+                        <label asp-for="RequestId" class="form-label"></label>
+                        <select asp-for="RequestId" asp-items="Model.Requests" class="form-select">
+                            <option value="">-- select an open request --</option>
+                        </select>
+                        <span asp-validation-for="RequestId" class="text-danger"></span>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="UnitsToIssue" class="form-label"></label>
+                            <input asp-for="UnitsToIssue" class="form-control" />
+                            <span asp-validation-for="UnitsToIssue" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="SourceBloodGroupId" class="form-label"></label>
+                            <select asp-for="SourceBloodGroupId" asp-items="Model.BloodGroups" class="form-select">
+                                <option value="">Automatic (exact match first)</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="IssuedBy" class="form-label"></label>
+                        <input asp-for="IssuedBy" class="form-control" />
+                        <span asp-validation-for="IssuedBy" class="text-danger"></span>
+                    </div>
+                    <button class="btn btn-danger">Issue units</button>
+                    <a class="btn btn-outline-secondary" asp-controller="Requests" asp-action="Index">Cancel</a>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="card border-info">
+            <div class="card-header">What is checked automatically</div>
+            <ul class="list-group list-group-flush small">
+                <li class="list-group-item">The request must be open and not over-issued.</li>
+                <li class="list-group-item">Only <strong>compatible</strong> blood groups are used (red-cell rule for whole blood and packed RBC; plasma rule for plasma and platelets).</li>
+                <li class="list-group-item">Expired units are never issued; units closest to expiry go first, exact group before other compatible groups.</li>
+                <li class="list-group-item">If there is not enough stock, nothing is issued (all-or-nothing transaction).</li>
+                <li class="list-group-item">If you pick a source group, it must be compatible or the issue is rejected.</li>
+            </ul>
+        </div>
+    </div>
+</div>
